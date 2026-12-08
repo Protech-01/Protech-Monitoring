@@ -6,58 +6,56 @@
 <title>Protech Monitoring</title>
 <meta property="og:title" content="Protech Monitoring">
 <meta property="og:description" content="Portal dashboard Produksi & Engineering (PIN)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<style>
-:root{--bg:#eef2f7;--fg:#0f2747;--muted:#40536f;--line:#cfd8e5;--blue:#1a73e8;--display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15.5px Barlow,system-ui,sans-serif}
-.hero{background:linear-gradient(120deg,#0d0e10 0%,#1d2025 55%,#33373e 100%);color:#fff;padding:22px 18px}
-.hero .in,main{max-width:1100px;margin:0 auto}
-.hero h1{font-family:var(--display);font-size:28px;margin:0}
-.hero p{margin:4px 0 0;color:#d4d7dc}
-.hero .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.hero button{font:inherit;font-size:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 12px;cursor:pointer}
-main{padding:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-a.card,div.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--fg);box-shadow:0 2px 10px rgba(13,42,92,.07)}
-a.card:hover,a.card:focus-visible{border-color:var(--blue)}
-.card h2{font-family:var(--display);font-size:19px;margin:0}
-.card p{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
-.card .tag{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:10px;background:#e6efff;color:#1a4fa0}
-div.card{border-left-color:#c3cbd6;opacity:.7}
-div.card .tag{background:#eef0f4;color:#40536f}
-.note{margin-top:16px;font-size:13.5px;color:var(--muted)}
-[hidden]{display:none!important}
-</style>
+<link rel="stylesheet" href="pm-style.css">
 </head>
-<body>
-<div class="hero"><div class="in row">
-  <div><h1>Protech Monitoring</h1><p>Dashboard Produksi &amp; Engineering · data langsung dari Google Sheets</p></div>
-  <button type="button" id="out" hidden>Keluar</button>
-</div></div>
-<main id="menu" hidden>
-  <div class="grid">
-    <a class="card" href="quality.html"><span class="tag">Simulasi</span><h2>Quality Agri · Ringkasan Bulanan</h2><p>Spot dalam spek per mesin &amp; tebal (N21–N23) dan tren harian, dihitung langsung dari sheet Quality inline.</p></a>
-    <a class="card" href="https://protech-01.github.io/Kalender-Kerja-PRD/"><span class="tag">Aktif</span><h2>Production Report &amp; Kalender Kerja</h2><p>Laporan shift dan kalender kerja produksi.</p></a>
-    <a class="card" href="quality-inline.html"><span class="tag">Aktif</span><h2>Quality inline Produksi</h2><p>Quality Agri &amp; Geoprotec: insight mingguan, kinerja ketebalan, stabilitas mesin, operator. Health Check, Komparasi, Woven &amp; Summary menyusul.</p></a>
-    <div class="card"><span class="tag">Tahap 1</span><h2>Analisa Reject &amp; Downtime</h2><p>2024–2026, per unit dan jenis.</p></div>
-    <div class="card"><span class="tag">Tahap 2</span><h2>PROTECH Weekly Review</h2><p>Summary, Kinerja Produksi, Kinerja Teknik, KPI Bulanan.</p></div>
-    <div class="card"><span class="tag">Tahap 2</span><h2>Kinerja Operator per Unit</h2><p>Ringkasan, operator, tahun ke tahun, matrix analysis.</p></div>
-    <div class="card"><span class="tag">Tahap 3</span><h2>Inventory Spare Part</h2><p>Pemakaian, stok, umur, dead stock.</p></div>
-  </div>
-  <p class="note">PIN tersimpan di perangkat ini. Tekan Keluar untuk menghapusnya (mis. di HP pinjaman).</p>
+<body data-page="beranda" data-title="Beranda" data-crumb="Protech Monitoring">
+<main class="pm-main" id="pm-main">
+  <p class="pm-banner" id="msg">Memeriksa akses…</p>
+
+  <section id="isi" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="pm-card">
+      <h2 class="pm-h2">Satu portal, satu PIN, satu angka resmi</h2>
+      <p class="pm-note">Bagian <b>Live</b> memakai data operator (langsung saat shift). Bagian <b>Resmi</b> memakai data admin yang sudah diverifikasi (final H+2) untuk mingguan sampai tahunan. Dashboard lama di claude.ai tetap berjalan seperti biasa.</p>
+    </div>
+
+    <h2 class="pm-h2" style="margin:4px 0 -4px">Live · data operator</h2>
+    <div class="pm-tiles">
+      <a class="pm-tile" href="https://protech-01.github.io/Kalender-Kerja-PRD/"><span class="pm-chip on">Aktif</span><h3>Production Report</h3><p>Hasil, reject, downtime per shift.</p></a>
+      <a class="pm-tile" href="quality-inline.html"><span class="pm-chip on">Aktif</span><h3>Quality inline</h3><p>Quality Agri &amp; Geoprotec: insight, ketebalan, stabilitas mesin, operator.</p></a>
+      <a class="pm-tile" href="https://protech-01.github.io/Kalender-Kerja-PRD/kalender"><span class="pm-chip on">Aktif</span><h3>Kalender Kerja</h3><p>Jadwal kerja mesin dan libur.</p></a>
+    </div>
+
+    <h2 class="pm-h2" style="margin:4px 0 -4px">Resmi · data admin</h2>
+    <div class="pm-tiles">
+      <a class="pm-tile" href="kinerja.html"><span class="pm-chip next">Kerangka siap · data Minggu 2–3</span><h3>Kinerja</h3><p>7 KPI resmi, scorecard unit &amp; leader, Top 5 jenis reject, tindakan. Minggu sampai Tahun.</p></a>
+      <a class="pm-tile" href="segera.html#reject"><span class="pm-chip">Minggu 4</span><h3>Reject &amp; Downtime</h3><p>Alur turun pabrik → unit → mesin → kategori → jenis → kejadian.</p></a>
+      <a class="pm-tile" href="segera.html#oee"><span class="pm-chip">Jan–Feb</span><h3>OEE &amp; Reliability</h3><p>OEE per mesin, MTBF/MTTR, pelaksanaan PM.</p></a>
+      <a class="pm-tile" href="segera.html#sparepart"><span class="pm-chip">Jan–Feb</span><h3>Spare part &amp; biaya</h3><p>Pemakaian, stok, umur, biaya perawatan.</p></a>
+      <a class="pm-tile" href="segera.html#mps"><span class="pm-chip">Jan–Feb</span><h3>Rencana produksi</h3><p>Pemenuhan produksi: hasil aktual ÷ rencana MPS.</p></a>
+    </div>
+
+    <h2 class="pm-h2" style="margin:4px 0 -4px">Orang</h2>
+    <div class="pm-tiles">
+      <a class="pm-tile" href="segera.html#operator"><span class="pm-chip">Jan–Feb</span><h3>Kinerja operator</h3><p>Peringkat per unit, matrix analysis.</p></a>
+      <a class="pm-tile" href="segera.html#leader"><span class="pm-chip">Jan–Feb</span><h3>KPI leader</h3><p>Skor bulanan shift leader.</p></a>
+      <a class="pm-tile" href="segera.html#workload"><span class="pm-chip">Jan–Feb</span><h3>Work load</h3><p>Beban kerja produksi dan teknik.</p></a>
+    </div>
+
+    <p class="pm-note">PIN tersimpan di perangkat ini. Pakai "Keluar (hapus PIN)" di bawah menu bila memakai HP orang lain.</p>
+  </section>
 </main>
 <script src="pm-api.js"></script>
+<script src="pm-shell.js"></script>
 <script>
-document.getElementById('out').onclick = PM.keluar;
 PM.run(async function () {
   await PM.api({ fn: 'ping' });
-  document.getElementById('menu').hidden = false;
-  document.getElementById('out').hidden = false;
+  document.getElementById('msg').hidden = true;
+  document.getElementById('isi').hidden = false;
 }).catch(function (e) {
-  document.getElementById('menu').hidden = false;
-  document.getElementById('menu').insertAdjacentHTML('afterbegin', '<p class="note" style="color:#c62828">Server data tidak bisa dihubungi: ' + String((e && e.message) || e).replace(/</g, '&lt;') + '</p>');
+  var m = document.getElementById('msg');
+  m.className = 'pm-banner warn';
+  m.textContent = 'Server data tidak bisa dihubungi: ' + ((e && e.message) || e);
+  document.getElementById('isi').hidden = false;
 });
 </script>
 </body>

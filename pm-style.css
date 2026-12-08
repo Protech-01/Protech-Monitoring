@@ -1,0 +1,109 @@
+/* Protech Monitoring — template bersama semua halaman portal.
+   Ubah warna/font/menu di sini; semua halaman ikut. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#eef2f7; --panel:#ffffff; --line:#c9d2de; --line2:#e1e7ef; --fg:#0f2747; --muted:#40536f;
+  --nav:#121417; --nav-line:#2c3036; --nav-fg:#d4d7dc; --nav-muted:#9aa3ae; --accent:#1a73e8;
+  --good:#1f8a3a; --good-bg:#e3f4e8; --good-fg:#14532d;
+  --warn:#c77700; --warn-bg:#fff4d6; --warn-fg:#7a4b00;
+  --bad:#d8343a;  --bad-bg:#fde4e4;  --bad-fg:#8a1c1c;
+  --none:#8b97a8;
+  --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --navw:256px; --navw-mini:72px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body)}
+a{color:#1a5fc4;text-decoration:none} a:hover{color:#0f3f86}
+[hidden]{display:none!important}
+button,select{font:inherit}
+
+/* ---------- kerangka: menu samping + isi ---------- */
+.pm-app{display:flex;min-height:100vh}
+.pm-nav{flex:0 0 var(--navw);width:var(--navw);background:var(--nav);color:var(--nav-fg);display:flex;flex-direction:column;gap:2px;
+  padding:14px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;transition:width .15s,flex-basis .15s}
+.pm-brand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;border-bottom:1px solid var(--nav-line);margin-bottom:6px}
+.pm-logo{flex:0 0 36px;height:36px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;
+  font:700 17px var(--display)}
+.pm-brand b{font:700 19px/1.1 var(--display);color:#fff}
+.pm-sec{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--nav-muted);padding:12px 10px 4px}
+.pm-item{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 10px;border-radius:8px;color:var(--nav-fg);font-weight:500}
+.pm-item:hover{background:#1f2328;color:#fff}
+.pm-item[aria-current=page]{background:var(--accent);color:#fff;font-weight:600}
+.pm-ico{flex:0 0 24px;height:24px;border-radius:6px;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font:700 11.5px var(--body)}
+.pm-item .pm-soon{margin-left:auto;font-size:11px;color:var(--nav-muted);border:1px solid var(--nav-line);border-radius:10px;padding:0 7px}
+.pm-navfoot{margin-top:auto;padding-top:10px;border-top:1px solid var(--nav-line);display:flex;flex-direction:column;gap:6px}
+.pm-navbtn{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 10px;background:transparent;color:var(--nav-fg);border:1px solid var(--nav-line);border-radius:8px;cursor:pointer;text-align:left}
+.pm-navbtn:hover{background:#1f2328}
+
+/* menu mini (disembunyikan jadi ikon) */
+.pm-app.mini .pm-nav{flex-basis:var(--navw-mini);width:var(--navw-mini)}
+.pm-app.mini .pm-label,.pm-app.mini .pm-sec,.pm-app.mini .pm-brand b,.pm-app.mini .pm-soon{display:none}
+.pm-app.mini .pm-secline{display:block}
+.pm-secline{display:none;height:1px;background:var(--nav-line);margin:8px 6px}
+
+.pm-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.pm-top{background:var(--panel);border-bottom:1px solid #d5dce6;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.pm-top-l{display:flex;align-items:center;gap:12px;min-width:0}
+.pm-burger{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:8px;background:#f3f6fa;color:var(--fg);font-size:19px;cursor:pointer}
+.pm-crumb{font-size:13px;color:var(--muted)}
+.pm-title{margin:0;font:700 24px/1.15 var(--display)}
+.pm-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pm-seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pm-seg button{border:0;background:#f3f6fa;color:var(--fg);padding:8px 11px;cursor:pointer;font-size:14px;min-height:38px}
+.pm-seg button+button{border-left:1px solid var(--line2)}
+.pm-seg button[aria-pressed=true]{background:var(--nav);color:#fff;font-weight:600}
+.pm-select{color:var(--fg);background:#f3f6fa;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px;font-size:14px}
+.pm-src{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:16px;padding:5px 10px;white-space:nowrap}
+.pm-src.live{border-color:#9bc4f5;color:#1a4fa0}
+.pm-main{padding:18px 24px 40px;display:flex;flex-direction:column;gap:16px;max-width:1440px;width:100%}
+
+/* ---------- komponen ---------- */
+.pm-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.pm-h2{margin:0 0 8px;font:700 20px var(--display)}
+.pm-note{font-size:13px;color:var(--muted);margin:0}
+.pm-banner{border-radius:8px;padding:10px 14px;font-size:15px;border:1px solid var(--line);background:var(--panel);border-left:4px solid var(--accent)}
+.pm-banner.warn{border-left-color:var(--warn);background:#fffaf0}
+.pm-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.pm-kpi{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--none);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.pm-kpi.good{border-top-color:var(--good)} .pm-kpi.warn{border-top-color:var(--warn)} .pm-kpi.bad{border-top-color:var(--bad)}
+.pm-kpi .k{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pm-kpi .v{font:700 32px/1.05 var(--display);font-variant-numeric:tabular-nums}
+.pm-kpi .t{font-size:13px;color:var(--muted)}
+.pm-kpi .d{font-size:13px;font-weight:600}
+.pm-tw{overflow-x:auto}
+.pm-table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.pm-table th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.pm-table td{padding:9px 10px;border-top:1px solid var(--line2);text-align:right;white-space:nowrap}
+.pm-table th:first-child,.pm-table td:first-child{text-align:left}
+.pm-table td.good{background:var(--good-bg);color:var(--good-fg)} .pm-table td.warn{background:var(--warn-bg);color:var(--warn-fg)} .pm-table td.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;color:var(--fg)}
+a.pm-tile:hover{border-color:var(--accent);color:var(--fg)}
+.pm-tile h3{margin:0;font:700 18px var(--display)}
+.pm-tile p{margin:0;font-size:14px;color:var(--muted)}
+.pm-chip{align-self:flex-start;font-size:12px;font-weight:600;border-radius:10px;padding:2px 9px;background:#eef0f4;color:#3b4a5e}
+.pm-chip.on{background:var(--good-bg);color:var(--good-fg)} .pm-chip.next{background:#e6efff;color:#1a4fa0}
+.pm-empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* ---------- HP: menu tersembunyi, dibuka lewat tombol menu ---------- */
+.pm-scrim{display:none}
+@media (max-width:760px){
+  .pm-nav{position:fixed;left:0;top:0;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 0 100vmax rgba(0,0,0,0)}
+  .pm-app.open .pm-nav{transform:none}
+  .pm-app.open .pm-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  .pm-app.mini .pm-nav{flex-basis:var(--navw);width:var(--navw)}
+  .pm-app.mini .pm-label,.pm-app.mini .pm-sec,.pm-app.mini .pm-brand b{display:revert}
+  .pm-app.mini .pm-secline{display:none}
+  .pm-top{padding:10px 14px} .pm-main{padding:14px}
+  .pm-title{font-size:21px}
+  .pm-navfoot .pm-collapse{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* label menu satu baris */
+.pm-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-item .pm-soon{flex:0 0 7px;width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#6b7380;font-size:0;overflow:hidden}

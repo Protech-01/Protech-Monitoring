@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinerja · Protech Monitoring</title>
+<link rel="stylesheet" href="pm-style.css">
+</head>
+<body data-page="kinerja" data-title="Kinerja" data-crumb="Resmi · data admin" data-src="resmi" data-filters="unit,periode,sudut">
+<main class="pm-main" id="pm-main">
+  <p class="pm-banner" id="ringkas">Memuat…</p>
+
+  <section aria-label="Kartu KPI resmi" class="pm-kpis" id="kpis"></section>
+
+  <section class="pm-card">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline">
+      <h2 class="pm-h2">Scorecard per unit</h2>
+      <span class="pm-note">Hijau = sesuai target · oranye = di antara target dan batas · merah = lewat batas · abu-abu = belum ada target</span>
+    </div>
+    <div class="pm-tw"><table class="pm-table" id="score"></table></div>
+  </section>
+
+  <section class="pm-grid2">
+    <div class="pm-card">
+      <h2 class="pm-h2">Top 5 jenis reject</h2>
+      <div id="pareto"></div>
+      <p class="pm-note">Per kategori Executive, dari master jenis reject.</p>
+    </div>
+    <div class="pm-card">
+      <h2 class="pm-h2">Tindakan terbuka</h2>
+      <div id="aksi"></div>
+      <p class="pm-note">Sumber: Rekap CAPA vs KPI · tag Produksi / Teknik.</p>
+    </div>
+  </section>
+
+  <p class="pm-note">Rumus, sumber, target dan batas mengikuti Kamus KPI resmi (dokumen Konsep &amp; Rencana Portal). Angka dihitung sekali di server dari data admin.</p>
+</main>
+<script src="pm-api.js"></script>
+<script src="pm-shell.js"></script>
+<script>
+(function () {
+  /* Kamus KPI resmi (8 Des 2026). target/batas dalam %, arah: 'naik' = makin besar makin baik. pemilik: siapa penanggung jawab. */
+  var KPI = [
+    { key: 'oee',       nama: 'OEE',                 target: 61,   batas: 55, arah: 'naik',  pemilik: 'bersama' },
+    { key: 'rework',    nama: 'Rework',              target: 8,    batas: 10, arah: 'turun', pemilik: 'produksi' },
+    { key: 'reject',    nama: 'Reject',              target: 3,    batas: 5,  arah: 'turun', pemilik: 'produksi' },
+    { key: 'downtime',  nama: 'Down Time',           target: 7,    batas: 9,  arah: 'turun', pemilik: 'bersama' },
+    { key: 'pm',        nama: 'Pelaksanaan PM',      target: 100,  batas: 80, arah: 'naik',  pemilik: 'teknik' },
+    { key: 'pemenuhan', nama: 'Pemenuhan Produksi',  target: null, batas: null, arah: 'naik', pemilik: 'produksi' },
+    { key: 'konsesi',   nama: 'Konsesi',             target: 0,    batas: 15, arah: 'turun', pemilik: 'produksi' }
+  ];
+  var UNITS = ['B2B', 'Agri', 'Geoprotec', 'Geoprocel', 'Geowoven', 'Recycle'];
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n, d) { return (n == null || !isFinite(n)) ? '—' : Number(n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  /* status warna dari target/batas/arah */
+  function status(k, v) {
+    if (v == null || !isFinite(v) || k.target == null) return '';
+    var up = k.arah === 'naik';
+    if (up ? v >= k.target : v <= k.target) return 'good';
+    if (up ? v >= k.batas : v <= k.batas) return 'warn';
+    return 'bad';
+  }
+  function tgt(k) { return k.target == null ? 'target belum ada' : 'target ' + fmt(k.target, 0) + ' · batas ' + fmt(k.batas, 0); }
+  function visible() {
+    var s = (window.PMF && PMF.sudut) || 'semua';
+    return KPI.filter(function (k) { return s === 'semua' || k.pemilik === 'bersama' || k.pemilik === s; });
+  }
+
+  var DATA = null;   // jawaban server KPI (fn=kpiSummary)
+
+  function render() {
+    var ks = visible(), d = DATA || {}, now = d.kpi || {};
+    $('kpis').innerHTML = ks.map(function (k) {
+      var x = now[k.key] || {}, v = x.v, st = status(k, v), dv = (x.prev != null && v != null) ? v - x.prev : null;
+      var better = dv == null ? null : (k.arah === 'naik' ? dv > 0 : dv < 0);
+      return '<div class="pm-kpi ' + st + '"><span class="k">' + esc(k.nama) + '</span><span class="v">' + (v == null ? '—' : fmt(v, 1) + '%') + '</span>' +
+        '<span class="t">' + tgt(k) + '</span>' +
+        '<span class="d" style="color:' + (better == null ? 'var(--muted)' : better ? 'var(--good)' : 'var(--bad)') + '">' +
+        (dv == null ? (DATA ? 'tidak ada pembanding' : 'menunggu data') : (dv > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(dv), 1) + ' poin vs periode lalu') + '</span></div>';
+    }).join('');
+
+    var units = d.units || UNITS.map(function (u) { return { unit: u, kpi: {} }; });
+    $('score').innerHTML = '<thead><tr><th>Unit</th>' + ks.map(function (k) { return '<th>' + esc(k.nama) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      units.map(function (r) {
+        return '<tr><td><b>' + esc(r.unit) + '</b></td>' + ks.map(function (k) { var v = (r.kpi || {})[k.key]; return '<td class="' + status(k, v) + '">' + fmt(v, 1) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+
+    var p = d.pareto || [];
+    $('pareto').innerHTML = p.length ? p.slice(0, 5).map(function (x) {
+      return '<div style="display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;margin:6px 0"><span>' + esc(x.jenis) + '</span>' +
+        '<div style="height:14px;background:#eef1f5;border-radius:3px"><div style="width:' + Math.max(2, x.pct / p[0].pct * 100) + '%;height:14px;background:var(--accent);border-radius:3px"></div></div>' +
+        '<span style="text-align:right">' + fmt(x.pct, 0) + '%</span></div>';
+    }).join('') : '<div class="pm-empty">Muncul setelah server KPI aktif.</div>';
+
+    var a = d.tindakan || [];
+    $('aksi').innerHTML = a.length ? a.map(function (x) {
+      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 80px 96px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:14px"><span>' + esc(x.tindakan) + '</span><span class="pm-note">' + esc(x.pemilik || '') + '</span><span>' + esc(x.status || '') + '</span></div>';
+    }).join('') : '<div class="pm-empty">Muncul setelah server KPI aktif.</div>';
+  }
+
+  async function muat() {
+    var b = $('ringkas');
+    b.className = 'pm-banner'; b.textContent = 'Memuat data resmi…';
+    try {
+      DATA = await PM.api({ fn: 'kpiSummary', unit: PMF.unit, periode: PMF.periode, sudut: PMF.sudut });
+      b.textContent = DATA.ringkasan || 'Data resmi dimuat.';
+      if (DATA.sumber && window.PMShell) PMShell.setSource(DATA.sumber);
+    } catch (e) {
+      if (e && e.code === 'pin') throw e;
+      DATA = null;
+      b.className = 'pm-banner warn';
+      b.innerHTML = /fn tidak dikenal/.test((e && e.message) || '')
+        ? '<b>Server KPI belum dipasang.</b> Jadwalnya Minggu 2 (14–19 Des). Kartu dan tabel di bawah sudah memakai 7 KPI resmi beserta target dan batasnya; angkanya muncul otomatis setelah server KPI aktif.'
+        : '<b>Data belum bisa diambil.</b> ' + esc((e && e.message) || e);
+    }
+    render();
+  }
+
+  render();
+  PM.run(muat).catch(function () {});
+  document.addEventListener('pm-filter', function () { PM.run(muat).catch(function () {}); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Segera · Protech Monitoring</title>
+<link rel="stylesheet" href="pm-style.css">
+</head>
+<body data-page="" data-title="Sedang disiapkan" data-crumb="Protech Monitoring">
+<main class="pm-main" id="pm-main">
+  <div class="pm-card" id="isi"></div>
+  <p class="pm-note">Halaman ini dibangun bertahap sesuai rencana. Selama belum siap, dashboard lama di claude.ai tetap bisa dipakai seperti biasa.</p>
+</main>
+<script>
+/* Daftar halaman yang belum dibangun: isi, sumber data, jadwal. Dibaca dari #hash. */
+var SEGERA = {
+  reject:    { judul: 'Reject & Downtime', bagian: 'Resmi · data admin', jadwal: 'Minggu 4 · 28 Des – 8 Jan',
+               isi: ['Alur turun: pabrik → unit → mesin → kategori Executive → jenis → kejadian', 'Pareto dan tren 2024–2026, toggle kg / % dari total reject unit', 'Downtime dengan pola sama: jenis → Operasional/Teknik, Plan/Unplan', 'Jumlah kg semua jenis wajib sama dengan kg reject di KPI'],
+               sumber: 'Database Produksi (admin), master jenis reject & downtime (Sheet11)' },
+  oee:       { judul: 'OEE & Reliability', bagian: 'Resmi · data admin', jadwal: 'Januari – Februari',
+               isi: ['OEE per unit dan mesin: Availability, Performance, Quality', 'MTBF / MTTR (indikator kontrol, baseline 2027 = capaian terbaik)', '% Pelaksanaan PM dan PM gagal'],
+               sumber: 'OEE 2024-2026, MTBF_2026, KPI 2026 Produksi & Teknik (Data Evidence), Kalender PM' },
+  sparepart: { judul: 'Spare part & biaya', bagian: 'Resmi · data admin', jadwal: 'Januari – Februari',
+               isi: ['Pemakaian spare part per mesin dan unit', 'Stok, umur stok, dead stock', 'Biaya perawatan termasuk forklift'],
+               sumber: 'Maintenance 2026 (spare part)' },
+  mps:       { judul: 'Rencana produksi', bagian: 'Resmi · data admin', jadwal: 'Januari – Februari',
+               isi: ['% Pemenuhan Produksi = kg hasil aktual ÷ kg rencana MPS pada rentang tanggal yang sama', 'Per unit, per minggu dan per bulan'],
+               sumber: 'Jadwal MPS bulanan (kg) + LHP' },
+  operator:  { judul: 'Kinerja operator', bagian: 'Orang', jadwal: 'Januari – Februari',
+               isi: ['Peringkat operator per unit', 'Matrix analysis: DT operasional, penanganan masalah, kualitas', 'Akses dengan PIN terpisah'],
+               sumber: 'Database Produksi 2024–2026' },
+  leader:    { judul: 'KPI leader', bagian: 'Orang', jadwal: 'Januari – Februari',
+               isi: ['Skor akhir leader per bulan', 'Rincian KPI per leader'], sumber: 'KPI 2026 Produksi & Teknik New' },
+  workload:  { judul: 'Work load', bagian: 'Orang', jadwal: 'Januari – Februari',
+               isi: ['Beban kerja tim produksi dan teknik dalam satu halaman'], sumber: 'File WLA produksi & teknik' },
+  status:    { judul: 'Status data', bagian: 'Sistem', jadwal: 'Minggu 2 · 14–19 Des',
+               isi: ['Tanggal update tiap sumber data', 'Progres verifikasi admin (H+2)', 'Selisih data operator vs admin', 'Hasil uji kesamaan dengan dashboard lama', 'Pemakaian kuota trigger Apps Script'],
+               sumber: 'Semua sumber yang dipakai portal' }
+};
+(function () {
+  var k = location.hash.slice(1), s = SEGERA[k];
+  document.body.dataset.page = s ? k : '';
+  if (s) { document.body.dataset.title = s.judul; document.body.dataset.crumb = s.bagian; document.title = s.judul + ' · Protech Monitoring'; }
+  var el = document.getElementById('isi');
+  el.innerHTML = s
+    ? '<span class="pm-chip next">Jadwal: ' + s.jadwal + '</span><h2 class="pm-h2" style="margin-top:8px">' + s.judul + '</h2><ul style="margin:0 0 10px;padding-left:20px">' +
+      s.isi.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="pm-note"><b>Sumber data:</b> ' + s.sumber + '</p>'
+    : '<h2 class="pm-h2">Halaman tidak ditemukan</h2><p class="pm-note"><a href="index.html">Kembali ke Beranda</a></p>';
+  window.addEventListener('hashchange', function () { location.reload(); });
+})();
+</script>
+<script src="pm-api.js"></script>
+<script src="pm-shell.js"></script>
+</body>
+</html>
