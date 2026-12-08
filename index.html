@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protech Monitoring</title>
+<meta property="og:title" content="Protech Monitoring">
+<meta property="og:description" content="Portal dashboard Produksi & Engineering (PIN)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef2f7;--fg:#0f2747;--muted:#40536f;--line:#cfd8e5;--blue:#1a73e8;--display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px Barlow,system-ui,sans-serif}
+.hero{background:linear-gradient(120deg,#0d0e10 0%,#1d2025 55%,#33373e 100%);color:#fff;padding:22px 18px}
+.hero .in,main{max-width:1100px;margin:0 auto}
+.hero h1{font-family:var(--display);font-size:28px;margin:0}
+.hero p{margin:4px 0 0;color:#d4d7dc}
+.hero .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.hero button{font:inherit;font-size:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 12px;cursor:pointer}
+main{padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+a.card,div.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--fg);box-shadow:0 2px 10px rgba(13,42,92,.07)}
+a.card:hover,a.card:focus-visible{border-color:var(--blue)}
+.card h2{font-family:var(--display);font-size:19px;margin:0}
+.card p{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.card .tag{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:10px;background:#e6efff;color:#1a4fa0}
+div.card{border-left-color:#c3cbd6;opacity:.7}
+div.card .tag{background:#eef0f4;color:#40536f}
+.note{margin-top:16px;font-size:13.5px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in row">
+  <div><h1>Protech Monitoring</h1><p>Dashboard Produksi &amp; Engineering · data langsung dari Google Sheets</p></div>
+  <button type="button" id="out" hidden>Keluar</button>
+</div></div>
+<main id="menu" hidden>
+  <div class="grid">
+    <a class="card" href="quality.html"><span class="tag">Simulasi</span><h2>Quality Agri · Ringkasan Bulanan</h2><p>Spot dalam spek per mesin &amp; tebal (N21–N23) dan tren harian, dihitung langsung dari sheet Quality inline.</p></a>
+    <a class="card" href="https://protech-01.github.io/Kalender-Kerja-PRD/"><span class="tag">Aktif</span><h2>Production Report &amp; Kalender Kerja</h2><p>Laporan shift dan kalender kerja produksi.</p></a>
+    <div class="card"><span class="tag">Tahap 1</span><h2>Quality inline Produksi (lengkap)</h2><p>Agri, Geoprotec, Health Check, Komparasi, Woven, Summary.</p></div>
+    <div class="card"><span class="tag">Tahap 1</span><h2>Analisa Reject &amp; Downtime</h2><p>2024–2026, per unit dan jenis.</p></div>
+    <div class="card"><span class="tag">Tahap 2</span><h2>PROTECH Weekly Review</h2><p>Summary, Kinerja Produksi, Kinerja Teknik, KPI Bulanan.</p></div>
+    <div class="card"><span class="tag">Tahap 2</span><h2>Kinerja Operator per Unit</h2><p>Ringkasan, operator, tahun ke tahun, matrix analysis.</p></div>
+    <div class="card"><span class="tag">Tahap 3</span><h2>Inventory Spare Part</h2><p>Pemakaian, stok, umur, dead stock.</p></div>
+  </div>
+  <p class="note">PIN tersimpan di perangkat ini. Tekan Keluar untuk menghapusnya (mis. di HP pinjaman).</p>
+</main>
+<script src="pm-api.js"></script>
+<script>
+document.getElementById('out').onclick = PM.keluar;
+PM.run(async function () {
+  await PM.api({ fn: 'ping' });
+  document.getElementById('menu').hidden = false;
+  document.getElementById('out').hidden = false;
+}).catch(function (e) {
+  document.getElementById('menu').hidden = false;
+  document.getElementById('menu').insertAdjacentHTML('afterbegin', '<p class="note" style="color:#c62828">Server data tidak bisa dihubungi: ' + String((e && e.message) || e).replace(/</g, '&lt;') + '</p>');
+});
+</script>
+</body>
+</html>

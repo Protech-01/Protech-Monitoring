@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quality Agri · Ringkasan Bulanan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--fg:#0f2747;--muted:#40536f;--line:#cfd8e5;--blue:#1a73e8;--good:#1f8a3a;--warn:#b26a00;--bad:#d8343a;--display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif}
+.hero{background:linear-gradient(120deg,#0d0e10 0%,#1d2025 55%,#33373e 100%);color:#fff;padding:14px 16px}
+.in{max-width:1200px;margin:0 auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:22px;margin:0}
+.hero a{color:#d4d7dc;font-size:14px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:#d4d7dc}
+.ctl select,.ctl button{font:inherit;font-size:14px;background:#1b1d21;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:5px 10px}
+.ctl button{cursor:pointer}
+main{padding:14px 16px 32px;display:flex;flex-direction:column;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:#fff;border:1px solid #c9d2de;border-top:4px solid #121417;padding:10px 12px}
+.k.good{border-top-color:var(--good)}.k.warn{border-top-color:#f5a623}.k.bad{border-top-color:var(--bad)}
+.k .l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.k .v{font-family:var(--display);font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.k .s{font-size:13px;color:var(--muted)}
+.card{background:#fff;border:1px solid #c9d2de;padding:12px 14px;min-width:0}
+.card h2{font-family:var(--display);font-size:17px;margin:0 0 8px}
+.chart{position:relative;height:260px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#f3f6fa}
+.good{color:var(--good);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.msg{padding:28px;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in row">
+  <div><a href="./">← Portal</a><h1>Quality Agri · Ringkasan Bulanan</h1></div>
+  <div class="ctl"><label for="bulan">Bulan</label><select id="bulan"></select><button type="button" id="segar">Muat ulang</button><span id="stat">Memuat…</span></div>
+</div></div>
+<main class="in">
+  <div class="msg card" id="msg">Memuat data dari Google Sheets…</div>
+  <div id="isi" hidden style="display:flex;flex-direction:column;gap:12px">
+    <section class="kpis" id="kpis"></section>
+    <div class="card"><h2>Spot dalam spek per hari <small style="font-weight:500;color:var(--muted)">garis putus = target 95%</small></h2><div class="chart"><canvas id="cHari"></canvas></div></div>
+    <div class="card"><h2>Per mesin &amp; tebal</h2><div class="tw"><table id="tGrup"></table></div></div>
+    <p class="note">Simulasi: ringkasan dihitung di Apps Script dari sheet "Qualiity inline Produksi 2026" (mesin N21–N23, standar ±10% untuk 26 &amp; 35 µm, ukuran menyimpang &gt; 40% dari spek dianggap salah input). Dalam spek dihitung per titik ukur, jadi angkanya bisa sedikit beda dari dashboard lengkap yang menilai status per roll. Hasil disimpan 5 menit di server; "Muat ulang" membaca sheet langsung.</p>
+  </div>
+</main>
+<script src="pm-api.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n, d) { return isFinite(n) ? n.toLocaleString('id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–'; };
+  var pct = function (a, b) { return b ? a / b * 100 : NaN; };
+  var cls = function (p) { return !isFinite(p) ? '' : p >= 95 ? 'good' : p >= 85 ? 'warn' : 'bad'; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var chart = null, data = null;
+
+  async function muat(segar) {
+    $('stat').textContent = 'Memuat…';
+    var p = { fn: 'qualityAgri' };
+    if ($('bulan').value) p.bulan = $('bulan').value;
+    if (segar) p.segar = '1';
+    data = await PM.api(p);
+    var sel = $('bulan'), pilih = data.bulan.toUpperCase();
+    sel.innerHTML = data.tersedia.map(function (b) { return '<option' + (b === pilih ? ' selected' : '') + '>' + b + '</option>'; }).join('');
+    gambar();
+    $('stat').textContent = 'Data ' + new Date(data.update).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  function gambar() {
+    var G = data.grup, tot = { spot: 0, dalam: 0, lo: 0, hi: 0, roll: 0 };
+    G.forEach(function (g) { tot.spot += g.spot; tot.dalam += g.dalam; tot.lo += g.lo; tot.hi += g.hi; tot.roll += g.roll; });
+    var pIn = pct(tot.dalam, tot.spot);
+    $('kpis').innerHTML =
+      '<div class="k ' + cls(pIn) + '"><div class="l">Spot dalam spek</div><div class="v">' + fmt(pIn, 1) + '%</div><div class="s">' + fmt(tot.dalam) + ' dari ' + fmt(tot.spot) + ' titik</div></div>' +
+      '<div class="k"><div class="l">Roll diperiksa</div><div class="v">' + fmt(tot.roll) + '</div><div class="s">' + data.bulan + '</div></div>' +
+      '<div class="k"><div class="l">Di bawah LSL</div><div class="v">' + fmt(pct(tot.lo, tot.spot), 1) + '%</div><div class="s">' + fmt(tot.lo) + ' titik</div></div>' +
+      '<div class="k"><div class="l">Di atas USL</div><div class="v">' + fmt(pct(tot.hi, tot.spot), 1) + '%</div><div class="s">' + fmt(tot.hi) + ' titik</div></div>';
+
+    $('tGrup').innerHTML = '<thead><tr><th>Mesin · tebal</th><th>LSL–USL</th><th>Roll</th><th>Titik</th><th>Rata-rata µm</th><th>Std dev</th><th>&lt;LSL</th><th>&gt;USL</th><th>Dalam spek</th><th>Salah input</th></tr></thead><tbody>' +
+      (G.length ? G.map(function (g) {
+        var p = pct(g.dalam, g.spot);
+        return '<tr><td><b>' + esc(g.mesin) + '</b> · ' + fmt(g.tebal, 1) + ' µm</td><td>' + fmt(g.lsl, 2) + '–' + fmt(g.usl, 2) + '</td><td>' + fmt(g.roll) + '</td><td>' + fmt(g.spot) +
+          '</td><td>' + fmt(g.rata, 2) + '</td><td>' + fmt(g.sd, 2) + '</td><td>' + fmt(pct(g.lo, g.spot), 1) + '%</td><td>' + fmt(pct(g.hi, g.spot), 1) + '%</td><td class="' + cls(p) + '">' + fmt(p, 1) + '%</td><td>' + (g.salahInput || '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="10">Belum ada data bulan ini.</td></tr>') + '</tbody>';
+
+    var H = data.harian, lab = H.map(function (h) { return h.tgl.slice(8) + '/' + h.tgl.slice(5, 7); }), val = H.map(function (h) { return Math.round(pct(h.dalam, h.spot) * 10) / 10; });
+    if (chart) chart.destroy();
+    chart = new Chart($('cHari'), {
+      data: { labels: lab, datasets: [
+        { type: 'bar', label: 'Dalam spek %', data: val, backgroundColor: val.map(function (v) { return v >= 95 ? '#1f8a3a' : v >= 85 ? '#f5a623' : '#d8343a'; }), borderRadius: 3 },
+        { type: 'line', label: 'Target 95%', data: lab.map(function () { return 95; }), borderColor: '#121417', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
+      ] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + fmt(c.parsed.y, 1) + '%'; } } } },
+        scales: { y: { min: Math.max(0, Math.floor(Math.min.apply(null, val.concat([95])) / 10) * 10 - 10), max: 100, ticks: { callback: function (v) { return v + '%'; } } }, x: { grid: { display: false } } } }
+    });
+    $('msg').hidden = true; $('isi').hidden = false;
+  }
+
+  function gagal(e) {
+    $('stat').textContent = 'Gagal';
+    $('msg').hidden = false;
+    $('msg').innerHTML = '<b style="color:#d8343a">Data belum tampil.</b> ' + esc((e && e.message) || e);
+  }
+
+  $('bulan').onchange = function () { PM.run(function () { return muat(false); }).catch(gagal); };
+  $('segar').onclick = function () { PM.run(function () { return muat(true); }).catch(gagal); };
+  PM.run(function () { return muat(false); }).catch(gagal);
+})();
+</script>
+</body>
+</html>
